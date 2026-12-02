@@ -37,5 +37,5 @@ src/features/landing/
 ```
 
 ## Backend
-La API (Express + PostgreSQL en Neon) está en la carpeta [`server/`](server/README.md),
+La API (Express + PostgreSQL en Neon) está en la carpeta [`backend/`](server/README.md),
 con guía paso a paso para crear la base, correrla y desplegarla.
