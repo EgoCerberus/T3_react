@@ -8,7 +8,6 @@ import {
   Divider,
   Drawer,
   IconButton,
-  MenuIcon,
   List,
   ListItem,
   ListItemButton,

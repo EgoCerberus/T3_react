@@ -1,16 +1,41 @@
-# React + Vite
+# DEVVAULT — biblioteca de PROMPTS, LINKS & TOOLS para devs
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Biblioteca web con **79 recursos** listos para usar: prompts con `{{variables}}`,
+documentación/links y herramientas de descarga. React 19 + Vite + Material UI.
 
-Currently, two official plugins are available:
+## Qué incluye
+- **Hero** con terminal animada, contadores y filtros por tipo.
+- **Paleta de comandos** (`Ctrl/Cmd + K`) y atajo `/` para filtrar.
+- **Filtros por categoría** (#Git, #Web3, #IA…), orden A→Z y **Guardados** (favoritos en localStorage).
+- **Tarjetas de prompt** con resaltado de variables, "ver completo" y copiado al portapapeles.
+- **Roles**: `admin` puede añadir/eliminar recursos; `user` puede copiar; visitante solo explora.
+- Responsive, accesible por teclado y respeta `prefers-reduced-motion`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Cuentas de demo
+| Rol   | Usuario  | Contraseña |
+|-------|----------|------------|
+| admin | admin    | admin123   |
+| user  | usuario  | user123    |
 
-## React Compiler
+## Scripts
+```bash
+npm install
+npm run dev      # desarrollo
+npm run build    # producción
+npm run lint
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Estructura
+```
+src/features/landing/
+  data/catalog.js        ← catálogo base (edita aquí para añadir recursos)
+  data/typeMeta.js       ← colores/íconos por tipo
+  components/
+    VaultHero/  ResourceCard/  CommandPalette/
+    VaultDashboard/  VaultHeader/  LoginBox/  RegisterBox/  RecoverBox/
+  auth/                  ← AuthContext (roles en localStorage)
+```
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Backend
+La API (Express + PostgreSQL en Neon) está en la carpeta [`server/`](server/README.md),
+con guía paso a paso para crear la base, correrla y desplegarla.

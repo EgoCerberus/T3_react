@@ -1,0 +1,101 @@
+:root {
+  --bg: #06080d;
+  --amber: #f59e0b;
+  --cyan: #22d3ee;
+  --green: #34d399;
+  --fg: #f1f5f9;
+  --muted: #8b98ad;
+  --line: rgba(255, 255, 255, 0.08);
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --display: "Space Grotesk", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+::selection {
+  background: rgba(245, 158, 11, 0.35);
+}
+
+/* Scrollbar discreta */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+/* ───────── Animaciones del hero / fondo ───────── */
+@keyframes vv-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes vv-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(30px, -24px, 0) scale(1.08);
+  }
+}
+
+@keyframes vv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vv-sheen {
+  to {
+    background-position: 200% center;
+  }
+}
+
+.vv-rise {
+  animation: vv-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.vv-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--amber);
+  animation: vv-blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

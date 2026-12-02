@@ -18,6 +18,7 @@ const LandingView = () => {
   const [route, setRoute] = useState(readRouteFromHash);
   const [filterType, setFilterType] = useState("ALL");
   const [resetSignal, setResetSignal] = useState(0);
+  const [paletteSignal, setPaletteSignal] = useState(0);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -37,7 +38,7 @@ const LandingView = () => {
     <Box
       sx={{
         minHeight: "100vh",
-        bgcolor: "#07090F",
+        bgcolor: "#06080D",
         display: "flex",
         flexDirection: "column",
       }}
@@ -48,6 +49,7 @@ const LandingView = () => {
         onFilterChange={setFilterType}
         onNavigate={navigate}
         onResetDemo={() => setResetSignal((prev) => prev + 1)}
+        onOpenPalette={() => setPaletteSignal((prev) => prev + 1)}
       />
 
       {route === "/login" && (
@@ -63,6 +65,7 @@ const LandingView = () => {
           onFilterChange={setFilterType}
           onNavigate={navigate}
           resetSignal={resetSignal}
+          paletteSignal={paletteSignal}
         />
       )}
     </Box>
