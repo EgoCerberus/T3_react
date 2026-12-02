@@ -1,0 +1,555 @@
+[
+  {
+    "type": "PROMPT",
+    "tag": "Code review",
+    "title": "Code review sin piedad",
+    "summary": "Revisión técnica priorizada por severidad, con fix sugerido.",
+    "value": "Actúa como un senior engineer revisando un pull request en {{lenguaje}}.\nRevisa el siguiente código y devuelve:\n1. Bugs reales o riesgos (con severidad: crítica / media / baja)\n2. Problemas de legibilidad y naming\n3. Casos borde que no están cubiertos\n4. Un diff con las correcciones más importantes\n\nSé directo. No elogies lo que está bien, solo señala lo que hay que cambiar.\n\n```\n{{codigo}}\n```"
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Debug",
+    "title": "Rubber duck debugger",
+    "summary": "Te obliga a razonar el bug antes de recibir la solución.",
+    "value": "Voy a describirte un bug. NO me des la solución de inmediato.\nPrimero hazme 3 preguntas que me ayuden a acotar la causa.\nCuando responda, propón hipótesis ordenadas por probabilidad y\ncómo verificar cada una (log, breakpoint o test mínimo).\n\nError: {{mensaje_de_error}}\nQué esperaba: {{comportamiento_esperado}}\nQué pasa: {{comportamiento_real}}\nCódigo relevante:\n{{codigo}}"
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Refactor",
+    "title": "Refactor sin romper nada",
+    "summary": "Mejora el diseño manteniendo el comportamiento idéntico.",
+    "value": "Refactoriza este código de {{lenguaje}} sin cambiar su comportamiento.\nReglas:\n- Funciones pequeñas con una sola responsabilidad\n- Nombres que expliquen la intención\n- Elimina duplicación y números mágicos\n- Explica cada cambio en una línea\n- Al final, lista qué tests escribirías para garantizar que nada se rompió\n\n{{codigo}}"
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Testing",
+    "title": "Generador de tests unitarios",
+    "summary": "Casos felices, bordes y errores con el framework que uses.",
+    "value": "Escribe tests unitarios con {{framework}} para la siguiente función.\nCubre: caso feliz, valores límite, entradas inválidas, null/undefined\ny errores esperados. Usa nombres descriptivos tipo\n\"debería <resultado> cuando <condición>\". Sin mocks innecesarios.\n\n{{codigo}}"
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Aprender",
+    "title": "Explícamelo como si fuera junior",
+    "summary": "Explicación en capas: analogía, código mínimo y errores comunes.",
+    "value": "Explícame {{concepto}} en 4 capas:\n1. Una analogía de la vida real (máx. 3 líneas)\n2. La definición técnica correcta\n3. Un ejemplo mínimo en {{lenguaje}} con comentarios\n4. Los 3 errores más comunes de quien lo aprende\n\nAl final hazme 2 preguntas para comprobar que lo entendí."
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Aprender",
+    "title": "Pseudocódigo paso a paso",
+    "summary": "Convierte un problema en pseudocódigo claro antes de programarlo.",
+    "value": "Tengo este problema: {{enunciado}}\nAyúdame a resolverlo así:\n1. Entradas, salidas y restricciones\n2. Pseudocódigo numerado (usa Inicio/Fin, Si/Sino, Mientras, Para)\n3. Una prueba de escritorio con el ejemplo {{ejemplo}}\n4. Recién entonces, la traducción a {{lenguaje}}\n\nNo saltes directo al código final."
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Git",
+    "title": "Commit messages profesionales",
+    "summary": "Conventional Commits a partir de tu diff.",
+    "value": "Genera un mensaje de commit siguiendo Conventional Commits\n(feat, fix, refactor, docs, test, chore) a partir de este diff.\nFormato: tipo(scope): resumen en imperativo, máx. 72 caracteres.\nSi hace falta, agrega un cuerpo explicando el PORQUÉ del cambio.\n\n{{git_diff}}"
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Docs",
+    "title": "README que da ganas de usar el repo",
+    "summary": "Estructura completa con badges, instalación y ejemplos.",
+    "value": "Escribe un README.md para este proyecto:\nNombre: {{nombre}}\nStack: {{stack}}\nQué hace: {{descripcion}}\n\nIncluye: descripción en una frase, badges, features, demo (placeholder),\ninstalación paso a paso, uso con ejemplos, estructura de carpetas,\nroadmap y cómo contribuir. Tono claro y sin relleno."
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Arquitectura",
+    "title": "Diseño de arquitectura con trade-offs",
+    "summary": "Compara 3 enfoques y recomienda uno con argumentos.",
+    "value": "Necesito diseñar {{sistema}} con estos requisitos: {{requisitos}}.\nPropón 3 arquitecturas distintas. Para cada una: diagrama en texto,\nventajas, desventajas, costo operativo y cuándo escala mal.\nCierra con una recomendación justificada y los riesgos que debo\nvigilar. Si falta información, pregúntame antes de asumir."
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Seguridad",
+    "title": "Auditoría de seguridad (OWASP)",
+    "summary": "Busca vulnerabilidades típicas y propone la mitigación.",
+    "value": "Audita este código con la mirada de un pentester y el OWASP Top 10.\nPara cada hallazgo indica: vulnerabilidad, línea afectada, cómo se\nexplotaría (en una frase), severidad y el código corregido.\nPresta atención a inyección, auth, secretos hardcodeados, XSS y CORS.\n\n{{codigo}}"
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Datos",
+    "title": "SQL: optimiza esta consulta",
+    "summary": "Analiza el plan de ejecución y sugiere índices.",
+    "value": "Optimiza esta consulta de {{motor_sql}}.\n1. Explica qué hace el plan de ejecución y dónde está el cuello de botella\n2. Propón una versión reescrita\n3. Sugiere índices (con el CREATE INDEX exacto)\n4. Indica qué métrica comparar antes y después\n\nEsquema:\n{{esquema}}\n\nConsulta:\n{{consulta}}"
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Frontend",
+    "title": "Auditoría de accesibilidad (a11y)",
+    "summary": "Contraste, teclado, ARIA y lectores de pantalla.",
+    "value": "Revisa este componente {{framework}} contra WCAG 2.2 AA.\nLista problemas de: contraste, navegación con teclado, foco visible,\nroles/atributos ARIA, labels y orden semántico del HTML.\nDevuelve el componente corregido y cómo probarlo con un lector de pantalla.\n\n{{componente}}"
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Regex",
+    "title": "Regex explicada y probada",
+    "summary": "Genera la expresión y la acompaña de casos de prueba.",
+    "value": "Necesito una expresión regular para {{objetivo}} en {{lenguaje}}.\nDame: la regex, explicación por partes, 5 cadenas que DEBEN coincidir,\n5 que NO deben coincidir y los falsos positivos que podrían colarse."
+  },
+  {
+    "type": "PROMPT",
+    "tag": "DevOps",
+    "title": "Dockerfile listo para producción",
+    "summary": "Multi-stage, imagen liviana y usuario no-root.",
+    "value": "Crea un Dockerfile multi-stage para una app {{stack}}.\nRequisitos: imagen final mínima, usuario no-root, cache de capas\nbien aprovechado, variables de entorno por ARG/ENV y HEALTHCHECK.\nAgrega un .dockerignore y el comando para construir y correr."
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Web3",
+    "title": "Auditor de smart contracts",
+    "summary": "Reentrancy, overflow, control de acceso y gas.",
+    "value": "Actúa como auditor de smart contracts en Solidity.\nAnaliza este contrato buscando: reentrancy, control de acceso débil,\noverflow/underflow, front-running, uso inseguro de tx.origin y\noportunidades de ahorro de gas. Clasifica cada hallazgo y muestra el fix.\n\n{{contrato}}"
+  },
+  {
+    "type": "PROMPT",
+    "tag": "IA",
+    "title": "Prompt para escribir mejores prompts",
+    "summary": "Meta-prompt: convierte una idea vaga en un prompt sólido.",
+    "value": "Quiero que me ayudes a escribir un prompt excelente.\nMi objetivo es: {{objetivo}}.\nHazme las preguntas necesarias (máx. 5) y luego entrega un prompt con:\nrol, contexto, tarea, formato de salida, restricciones y un ejemplo.\nDespués, dame una versión corta y una versión detallada."
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Carrera",
+    "title": "Simulador de entrevista técnica",
+    "summary": "Practica con feedback honesto, ideal para rol FDE o backend.",
+    "value": "Eres entrevistador técnico para un rol de {{rol}}.\nHazme UNA pregunta a la vez (alterna conceptos, código y escenarios\ncon clientes). Espera mi respuesta, evalúa del 1 al 10, señala qué\nfaltó y dame una versión modelo de la respuesta. Empieza ya."
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Biblioteca",
+    "title": "Awesome ChatGPT Prompts",
+    "summary": "Repositorio con cientos de prompts por rol, mantenido por la comunidad.",
+    "value": "https://github.com/f/awesome-chatgpt-prompts"
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Biblioteca",
+    "title": "PromptBase",
+    "summary": "Marketplace de prompts especializados por tarea.",
+    "value": "https://promptbase.com/"
+  },
+  {
+    "type": "PROMPT",
+    "tag": "Guía",
+    "title": "Prompt Engineering Guide",
+    "summary": "Técnicas: few-shot, chain-of-thought, ReAct y más.",
+    "value": "https://www.promptingguide.ai/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Referencia",
+    "title": "MDN Web Docs (Español)",
+    "summary": "La referencia definitiva de HTML, CSS y JavaScript.",
+    "value": "https://developer.mozilla.org/es/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Referencia",
+    "title": "DevDocs",
+    "summary": "Toda la documentación de decenas de lenguajes, en una sola búsqueda offline.",
+    "value": "https://devdocs.io/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Referencia",
+    "title": "Can I use",
+    "summary": "Compatibilidad de features web por navegador.",
+    "value": "https://caniuse.com/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Referencia",
+    "title": "W3Schools",
+    "summary": "Guías rápidas y ejemplos interactivos de desarrollo web.",
+    "value": "https://www.w3schools.com/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Aprender",
+    "title": "javascript.info",
+    "summary": "El tutorial moderno de JavaScript, de básico a avanzado.",
+    "value": "https://javascript.info/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Aprender",
+    "title": "roadmap.sh",
+    "summary": "Hojas de ruta visuales: frontend, backend, DevOps, IA y más.",
+    "value": "https://roadmap.sh/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Aprender",
+    "title": "freeCodeCamp",
+    "summary": "Currículo gratuito con certificaciones y proyectos.",
+    "value": "https://www.freecodecamp.org/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Aprender",
+    "title": "The Odin Project",
+    "summary": "Ruta full-stack gratuita, enfocada en proyectos reales.",
+    "value": "https://www.theodinproject.com/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Aprender",
+    "title": "Learn X in Y minutes",
+    "summary": "Un lenguaje completo resumido en una sola página de código.",
+    "value": "https://learnxinyminutes.com/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Algoritmos",
+    "title": "VisuAlgo",
+    "summary": "Visualizaciones animadas de estructuras de datos y algoritmos.",
+    "value": "https://visualgo.net/es"
+  },
+  {
+    "type": "LINK",
+    "tag": "Algoritmos",
+    "title": "Big-O Cheat Sheet",
+    "summary": "Complejidad de algoritmos y estructuras en una tabla.",
+    "value": "https://www.bigocheatsheet.com/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Algoritmos",
+    "title": "Refactoring Guru",
+    "summary": "Patrones de diseño y code smells explicados con ilustraciones.",
+    "value": "https://refactoring.guru/es"
+  },
+  {
+    "type": "LINK",
+    "tag": "Git",
+    "title": "Learn Git Branching",
+    "summary": "Aprende Git jugando: ramas, merge y rebase de forma visual.",
+    "value": "https://learngitbranching.js.org/?locale=es_ES"
+  },
+  {
+    "type": "LINK",
+    "tag": "Git",
+    "title": "Pro Git (libro, español)",
+    "summary": "El libro oficial de Git, gratis y en español.",
+    "value": "https://git-scm.com/book/es/v2"
+  },
+  {
+    "type": "LINK",
+    "tag": "Git",
+    "title": "Conventional Commits",
+    "summary": "Especificación para mensajes de commit consistentes.",
+    "value": "https://www.conventionalcommits.org/es/v1.0.0/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Frontend",
+    "title": "React Docs",
+    "summary": "Documentación oficial y nueva guía interactiva de React.",
+    "value": "https://react.dev/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Frontend",
+    "title": "web.dev",
+    "summary": "Buenas prácticas de rendimiento, PWA y accesibilidad por Google.",
+    "value": "https://web.dev/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Frontend",
+    "title": "CSS-Tricks",
+    "summary": "Guías clásicas de Flexbox, Grid y trucos de CSS.",
+    "value": "https://css-tricks.com/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Backend",
+    "title": "Python (docs en español)",
+    "summary": "Documentación oficial de Python 3 traducida.",
+    "value": "https://docs.python.org/es/3/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Backend",
+    "title": "Public APIs",
+    "summary": "Lista curada de APIs gratuitas para tus proyectos.",
+    "value": "https://github.com/public-apis/public-apis"
+  },
+  {
+    "type": "LINK",
+    "tag": "Seguridad",
+    "title": "OWASP Top 10",
+    "summary": "Las 10 vulnerabilidades web más críticas y cómo evitarlas.",
+    "value": "https://owasp.org/www-project-top-ten/"
+  },
+  {
+    "type": "LINK",
+    "tag": "IA",
+    "title": "Guía de prompt engineering de Anthropic",
+    "summary": "Técnicas oficiales para obtener mejores respuestas de Claude.",
+    "value": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview"
+  },
+  {
+    "type": "LINK",
+    "tag": "IA",
+    "title": "Hugging Face",
+    "summary": "Modelos, datasets y Spaces de la comunidad open source de IA.",
+    "value": "https://huggingface.co/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Web3",
+    "title": "ethereum.org/developers",
+    "summary": "Ruta oficial para aprender a construir sobre Ethereum.",
+    "value": "https://ethereum.org/en/developers/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Web3",
+    "title": "CryptoZombies",
+    "summary": "Aprende Solidity construyendo un juego, paso a paso.",
+    "value": "https://cryptozombies.io/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Web3",
+    "title": "Solidity Docs",
+    "summary": "Documentación oficial del lenguaje de smart contracts.",
+    "value": "https://docs.soliditylang.org/"
+  },
+  {
+    "type": "LINK",
+    "tag": "Comunidad",
+    "title": "Awesome",
+    "summary": "La lista de listas: recursos curados de casi cualquier tema.",
+    "value": "https://github.com/sindresorhus/awesome"
+  },
+  {
+    "type": "LINK",
+    "tag": "Comunidad",
+    "title": "Free Programming Books",
+    "summary": "Miles de libros y cursos gratuitos, incluidos en español.",
+    "value": "https://github.com/EbookFoundation/free-programming-books"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Editor",
+    "title": "Visual Studio Code",
+    "summary": "El editor más usado, con miles de extensiones.",
+    "value": "https://code.visualstudio.com/download"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Editor",
+    "title": "Cursor",
+    "summary": "Editor con IA integrada, basado en VS Code.",
+    "value": "https://cursor.com/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "IA",
+    "title": "Claude Code",
+    "summary": "Agente de programación que trabaja desde tu terminal.",
+    "value": "https://claude.com/claude-code"
+  },
+  {
+    "type": "TOOL",
+    "tag": "IA",
+    "title": "Ollama",
+    "summary": "Corre modelos de lenguaje open source en tu propia máquina.",
+    "value": "https://ollama.com/download"
+  },
+  {
+    "type": "TOOL",
+    "tag": "IA",
+    "title": "LM Studio",
+    "summary": "Interfaz gráfica para descargar y probar LLMs locales.",
+    "value": "https://lmstudio.ai/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Entorno",
+    "title": "Git",
+    "summary": "Control de versiones: instalación oficial para tu sistema.",
+    "value": "https://git-scm.com/downloads"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Entorno",
+    "title": "Node.js",
+    "summary": "Runtime de JavaScript, imprescindible para el frontend moderno.",
+    "value": "https://nodejs.org/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Entorno",
+    "title": "Python",
+    "summary": "Descarga oficial del intérprete de Python.",
+    "value": "https://www.python.org/downloads/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Entorno",
+    "title": "Docker Desktop",
+    "summary": "Corre contenedores localmente, sin dolores de cabeza.",
+    "value": "https://www.docker.com/products/docker-desktop/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Entorno",
+    "title": "PSeInt",
+    "summary": "Intérprete de pseudocódigo para practicar lógica de programación.",
+    "value": "https://pseint.sourceforge.net/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Terminal",
+    "title": "Windows Terminal",
+    "summary": "Terminal moderna con pestañas, paneles y temas.",
+    "value": "https://github.com/microsoft/terminal"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Terminal",
+    "title": "Oh My Zsh",
+    "summary": "Framework para personalizar Zsh con plugins y temas.",
+    "value": "https://ohmyz.sh/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Terminal",
+    "title": "GitHub CLI",
+    "summary": "Maneja PRs, issues y repos desde la terminal.",
+    "value": "https://cli.github.com/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Terminal",
+    "title": "explainshell",
+    "summary": "Pega un comando de shell y te explica cada parte.",
+    "value": "https://explainshell.com/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "API",
+    "title": "Postman",
+    "summary": "Prueba y documenta APIs con colecciones.",
+    "value": "https://www.postman.com/downloads/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "API",
+    "title": "Hoppscotch",
+    "summary": "Cliente de APIs open source que corre en el navegador.",
+    "value": "https://hoppscotch.io/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "API",
+    "title": "Bruno",
+    "summary": "Cliente de APIs offline-first con colecciones versionables en Git.",
+    "value": "https://www.usebruno.com/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Datos",
+    "title": "DBeaver",
+    "summary": "Cliente universal de bases de datos (SQL y NoSQL).",
+    "value": "https://dbeaver.io/download/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Datos",
+    "title": "Google Colab",
+    "summary": "Notebooks de Python en la nube, con GPU gratuita.",
+    "value": "https://colab.research.google.com/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Datos",
+    "title": "JSON Crack",
+    "summary": "Visualiza JSON como un grafo navegable.",
+    "value": "https://jsoncrack.com/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Utilidades",
+    "title": "regex101",
+    "summary": "Prueba expresiones regulares con explicación en vivo.",
+    "value": "https://regex101.com/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Utilidades",
+    "title": "Excalidraw",
+    "summary": "Pizarra estilo boceto para diagramas y arquitectura.",
+    "value": "https://excalidraw.com/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Utilidades",
+    "title": "Mermaid Live Editor",
+    "summary": "Genera diagramas desde texto (flujos, secuencia, ER).",
+    "value": "https://mermaid.live/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Utilidades",
+    "title": "ray.so",
+    "summary": "Convierte tu código en imágenes hermosas para compartir.",
+    "value": "https://www.ray.so/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Diseño",
+    "title": "Figma",
+    "summary": "Diseño de interfaces y prototipos colaborativos.",
+    "value": "https://www.figma.com/downloads/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Deploy",
+    "title": "GitHub Pages",
+    "summary": "Publica tu sitio estático gratis desde un repositorio.",
+    "value": "https://pages.github.com/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Deploy",
+    "title": "Vercel",
+    "summary": "Despliegue instantáneo para proyectos frontend y full-stack.",
+    "value": "https://vercel.com/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Web3",
+    "title": "Remix IDE",
+    "summary": "IDE en el navegador para escribir y desplegar smart contracts.",
+    "value": "https://remix.ethereum.org/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Web3",
+    "title": "MetaMask",
+    "summary": "Wallet para interactuar con dApps desde el navegador.",
+    "value": "https://metamask.io/download/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Web3",
+    "title": "Hardhat",
+    "summary": "Entorno de desarrollo y testing para contratos en Ethereum.",
+    "value": "https://hardhat.org/"
+  },
+  {
+    "type": "TOOL",
+    "tag": "Productividad",
+    "title": "Obsidian",
+    "summary": "Notas en Markdown enlazadas: tu segundo cerebro de dev.",
+    "value": "https://obsidian.md/"
+  }
+]
