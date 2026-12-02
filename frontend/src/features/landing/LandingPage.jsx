@@ -1,13 +1,18 @@
-import { useEffect, useState } from "react";
-import { Box } from "@mui/material";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Box, CircularProgress } from "@mui/material";
 import { AuthProvider } from "./auth/AuthContext";
-import { LoginBox } from "./components/LoginBox/LoginBox";
-import { RegisterBox } from "./components/RegisterBox/RegisterBox";
-import { RecoverBox } from "./components/RecoverBox/RecoverBox";
+import { useAuth } from "./auth/useAuth";
+import { CatalogProvider } from "./catalog/CatalogContext";
 import { VaultDashboard } from "./components/VaultDashboard/VaultDashboard";
 import { VaultHeader } from "./components/VaultHeader/VaultHeader";
 
-const VALID_ROUTES = ["/", "/login", "/registro", "/recuperar"];
+const LoginBox = lazy(() => import("./components/LoginBox/LoginBox").then((m) => ({ default: m.LoginBox })));
+const RegisterBox = lazy(() => import("./components/RegisterBox/RegisterBox").then((m) => ({ default: m.RegisterBox })));
+const RecoverBox = lazy(() => import("./components/RecoverBox/RecoverBox").then((m) => ({ default: m.RecoverBox })));
+const AccountPage = lazy(() => import("./pages/AccountPage/AccountPage").then((m) => ({ default: m.AccountPage })));
+const AdminPage = lazy(() => import("./pages/AdminPage/AdminPage").then((m) => ({ default: m.AdminPage })));
+
+const VALID_ROUTES = ["/", "/login", "/registro", "/recuperar", "/cuenta", "/admin"];
 
 const readRouteFromHash = () => {
   const hashPath = window.location.hash.replace(/^#/, "");
@@ -15,15 +20,13 @@ const readRouteFromHash = () => {
 };
 
 const LandingView = () => {
+  const { user, loading } = useAuth();
   const [route, setRoute] = useState(readRouteFromHash);
   const [filterType, setFilterType] = useState("ALL");
-  const [resetSignal, setResetSignal] = useState(0);
   const [paletteSignal, setPaletteSignal] = useState(0);
 
   useEffect(() => {
-    const onHashChange = () => {
-      setRoute(readRouteFromHash());
-    };
+    const onHashChange = () => setRoute(readRouteFromHash());
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
@@ -32,7 +35,18 @@ const LandingView = () => {
     const target = VALID_ROUTES.includes(nextRoute) ? nextRoute : "/";
     window.location.hash = target === "/" ? "" : `#${target}`;
     setRoute(target);
+    window.scrollTo({ top: 0 });
   };
+
+  // Protección de rutas (la seguridad real está en el servidor; esto es solo la parte visual).
+  let view = route;
+  if (!loading) {
+    if ((route === "/cuenta" || route === "/admin") && !user) view = "/login";
+    else if (route === "/admin" && user.role !== "admin") view = "/cuenta";
+    else if ((route === "/login" || route === "/registro" || route === "/recuperar") && user) view = "/";
+  }
+
+  const waitingSession = loading && ["/cuenta", "/admin"].includes(route);
 
   return (
     <Box
@@ -44,38 +58,50 @@ const LandingView = () => {
       }}
     >
       <VaultHeader
-        route={route}
+        route={view}
         filterType={filterType}
         onFilterChange={setFilterType}
         onNavigate={navigate}
-        onResetDemo={() => setResetSignal((prev) => prev + 1)}
         onOpenPalette={() => setPaletteSignal((prev) => prev + 1)}
       />
 
-      {route === "/login" && (
-        <LoginBox onNavigate={navigate} onSuccess={() => navigate("/")} />
+      <Box component="main" sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
+      {waitingSession && (
+        <Box sx={{ flex: 1, display: "grid", placeItems: "center" }}>
+          <CircularProgress sx={{ color: "var(--amber)" }} aria-label="Cargando" />
+        </Box>
       )}
-      {route === "/registro" && (
-        <RegisterBox onNavigate={navigate} onSuccess={() => navigate("/")} />
+
+      {!waitingSession && (
+        <Suspense fallback={<Box sx={{ flex: 1 }} />}>
+          {view === "/login" && (
+            <LoginBox onNavigate={navigate} onSuccess={() => navigate("/")} />
+          )}
+          {view === "/registro" && (
+            <RegisterBox onNavigate={navigate} onSuccess={() => navigate("/")} />
+          )}
+          {view === "/recuperar" && <RecoverBox onNavigate={navigate} />}
+          {view === "/cuenta" && <AccountPage onNavigate={navigate} />}
+          {view === "/admin" && <AdminPage onNavigate={navigate} />}
+          {view === "/" && (
+            <VaultDashboard
+              filterType={filterType}
+              onFilterChange={setFilterType}
+              onNavigate={navigate}
+              paletteSignal={paletteSignal}
+            />
+          )}
+        </Suspense>
       )}
-      {route === "/recuperar" && <RecoverBox onNavigate={navigate} />}
-      {route === "/" && (
-        <VaultDashboard
-          filterType={filterType}
-          onFilterChange={setFilterType}
-          onNavigate={navigate}
-          resetSignal={resetSignal}
-          paletteSignal={paletteSignal}
-        />
-      )}
+      </Box>
     </Box>
   );
 };
 
-export const LandingPage = () => {
-  return (
-    <AuthProvider>
+export const LandingPage = () => (
+  <AuthProvider>
+    <CatalogProvider>
       <LandingView />
-    </AuthProvider>
-  );
-};
+    </CatalogProvider>
+  </AuthProvider>
+);

@@ -1,15 +1,16 @@
 import { useState } from "react";
+import { Box, IconButton, Stack, Tooltip, Typography } from "@mui/material";
 import {
   CheckRounded,
   ContentCopyRounded,
   DeleteOutlineRounded,
   DownloadRounded,
+  EditOutlined,
   LockOutlined,
   OpenInNewRounded,
   StarRounded,
   StarBorderRounded,
 } from "@mui/icons-material";
-import { Box, IconButton, Stack, Tooltip, Typography } from "@mui/material";
 import { TYPE_META, hostOf, isValidUrl } from "../../data/typeMeta";
 
 const VAR_RE = /(\{\{[^}]+\}\})/g;
@@ -120,7 +121,6 @@ const PromptBody = ({ text, color }) => {
 
 const UrlBody = ({ url, meta }) => {
   const host = hostOf(url);
-  const [broken, setBroken] = useState(false);
 
   return (
     <Stack
@@ -149,18 +149,7 @@ const UrlBody = ({ url, meta }) => {
           overflow: "hidden",
         }}
       >
-        {broken || !host ? (
-          host.charAt(0).toUpperCase()
-        ) : (
-          <img
-            src={`https://www.google.com/s2/favicons?domain=${host}&sz=64`}
-            alt=""
-            width={20}
-            height={20}
-            loading="lazy"
-            onError={() => setBroken(true)}
-          />
-        )}
+        {host.replace(/^www\./, "").charAt(0).toUpperCase()}
       </Box>
       <Box sx={{ minWidth: 0 }}>
         <Typography
@@ -201,6 +190,7 @@ export const ResourceCard = ({
   isAdmin,
   onCopy,
   onFav,
+  onEdit,
   onDelete,
 }) => {
   const meta = TYPE_META[item.type] || TYPE_META.LINK;
@@ -295,7 +285,7 @@ export const ResourceCard = ({
 
         <Box>
           <Typography
-            component="h3"
+            component="h2"
             sx={{
               fontFamily: "var(--display)",
               fontWeight: 700,
@@ -376,6 +366,7 @@ export const ResourceCard = ({
               href={item.value}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={`${openLabel} ${item.title} (se abre en otra pestaña)`}
               sx={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -402,16 +393,30 @@ export const ResourceCard = ({
         </Stack>
 
         {isAdmin && (
-          <Tooltip title="Eliminar">
-            <IconButton
-              size="small"
-              aria-label="Eliminar recurso"
-              onClick={() => onDelete(item.id)}
-              sx={{ color: "#F87171" }}
-            >
-              <DeleteOutlineRounded fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          <Stack direction="row">
+            {onEdit && (
+              <Tooltip title="Editar">
+                <IconButton
+                  size="small"
+                  aria-label="Editar recurso"
+                  onClick={() => onEdit(item)}
+                  sx={{ color: "var(--muted)" }}
+                >
+                  <EditOutlined fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+            <Tooltip title="Eliminar">
+              <IconButton
+                size="small"
+                aria-label="Eliminar recurso"
+                onClick={() => onDelete(item)}
+                sx={{ color: "#F87171" }}
+              >
+                <DeleteOutlineRounded fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </Stack>
         )}
       </Stack>
     </Box>

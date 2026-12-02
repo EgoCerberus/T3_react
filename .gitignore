@@ -27,3 +27,9 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Extras
+.vercel
+coverage
+*.zip
+lighthouse*.json

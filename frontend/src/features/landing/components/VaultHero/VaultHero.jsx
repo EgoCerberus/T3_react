@@ -80,8 +80,7 @@ const Terminal = () => {
       sx={{
         borderRadius: 3,
         overflow: "hidden",
-        bgcolor: "rgba(8, 12, 19, 0.85)",
-        backdropFilter: "blur(10px)",
+        bgcolor: "#080C13",
         border: "1px solid rgba(255,255,255,0.1)",
         boxShadow:
           "0 30px 80px -20px rgba(0,0,0,.8), 0 0 80px -30px rgba(245,158,11,.35)",
@@ -341,7 +340,6 @@ export const VaultHero = ({ stats, filterType, onFilterChange, onOpenPalette }) 
                   WebkitBackgroundClip: "text",
                   backgroundClip: "text",
                   WebkitTextFillColor: "transparent",
-                  animation: "vv-sheen 6s linear infinite",
                 }}
               >
                 prompts, links & tools

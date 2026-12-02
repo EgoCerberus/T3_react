@@ -4,55 +4,32 @@ import { VitePWA } from "vite-plugin-pwa";
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: "/t3_react/",
+  // En Vercel el sitio vive en la raíz del dominio, por eso la base es "/".
+  base: "/",
+  build: { sourcemap: true },
   plugins: [
     react(),
     VitePWA({
       registerType: "autoUpdate",
       workbox: {
-        globPatterns: ["**/*.{js,jsx,css,html,ico,png,svg}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        navigateFallbackDenylist: [/^\/api/],
       },
-
-      includeAssets: ["t3_react/favicon.ico", "t3_react/icons.png"],
+      includeAssets: ["favicon.svg", "robots.txt", "apple-touch-icon.png"],
       manifest: {
-        name: "SystemCore - SENA",
-        short_name: "SystemCore",
-        description: "Aplicación web de tecnología y computación",
-        scope: "/t3_react/",
-        start_url: "/t3_react/",
+        name: "DevVault — Biblioteca para devs",
+        short_name: "DevVault",
+        description: "Prompts, links y herramientas para desarrolladores, en una sola biblioteca.",
+        lang: "es",
+        scope: "/",
+        start_url: "/",
         display: "standalone",
-        theme_color: "#000000",
-        background_color: "#ffffff", 
-
-        screenshots: [
-          {
-            src: "/t3_react/logogit_1200x581.png",
-            sizes: "1200x581",
-            type: "image/png",
-            form_factor: "wide",
-            label: "Vista de Escritorio",
-          },
-          {
-            src: "/t3_react/logogit_600x800.png",
-            sizes: "600x800",
-            type: "image/png",
-            label: "Vista de movil",
-          },
-        ],
-
+        theme_color: "#06080D",
+        background_color: "#06080D",
         icons: [
-          {
-            src: "/t3_react/logosena_192x192.png",
-            sizes: "192x192",
-            type: "image/png",
-            purpose: "any maskable", 
-          },
-          {
-            src: "/t3_react/logosena_512x512.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "any maskable",
-          },
+          { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
     }),

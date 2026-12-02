@@ -59,7 +59,7 @@ Neon solo guarda datos; el código Express necesita un servidor. Usamos **Render
 1. Sube todo el proyecto a GitHub (el `.env` NO se sube: ya está en `.gitignore`).
 2. En **https://render.com** → **New + → Web Service** → conecta tu repositorio.
 3. Configura:
-   - **Root Directory:** `backend`
+   - **Root Directory:** `server`
    - **Build Command:** `npm install`
    - **Start Command:** `npm start`
    - **Instance type:** Free

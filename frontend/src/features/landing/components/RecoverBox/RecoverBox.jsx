@@ -38,6 +38,7 @@ export const RecoverBox = ({ onNavigate }) => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const isFormValid =
     username.trim().length > 0 &&
@@ -45,8 +46,9 @@ export const RecoverBox = ({ onNavigate }) => {
     newPassword.length > 0 &&
     confirmPassword.length > 0;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     setSuccess("");
     if (!isFormValid) {
       setError("Completa todos los campos para recuperar tu contraseña.");
@@ -57,7 +59,14 @@ export const RecoverBox = ({ onNavigate }) => {
       return;
     }
 
-    const result = resetPassword({ username, email, newPassword });
+    if (newPassword.length < 8) {
+      setError("La contraseña debe tener al menos 8 caracteres.");
+      return;
+    }
+
+    setBusy(true);
+    const result = await resetPassword({ username, email, newPassword });
+    setBusy(false);
     if (!result.ok) {
       setError(result.error);
       return;
@@ -214,7 +223,7 @@ export const RecoverBox = ({ onNavigate }) => {
               type="submit"
               variant="contained"
               fullWidth
-              disabled={!isFormValid}
+              disabled={!isFormValid || busy}
               sx={{
                 mt: 0.5,
                 py: 1.35,

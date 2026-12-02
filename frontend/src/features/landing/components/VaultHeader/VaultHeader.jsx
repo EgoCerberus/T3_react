@@ -1,14 +1,25 @@
+import { useState } from "react";
 import {
   AppBar,
   Box,
   Button,
+  Divider,
+  ListItemIcon,
+  Menu,
+  MenuItem,
   Stack,
   ToggleButton,
   ToggleButtonGroup,
   Toolbar,
   Typography,
 } from "@mui/material";
-import { SearchRounded } from "@mui/icons-material";
+import {
+  AdminPanelSettingsOutlined,
+  KeyboardArrowDownRounded,
+  LogoutRounded,
+  PersonOutlineRounded,
+  SearchRounded,
+} from "@mui/icons-material";
 import { useAuth } from "../../auth/useAuth";
 
 export const VaultHeader = ({
@@ -16,17 +27,33 @@ export const VaultHeader = ({
   filterType = "ALL",
   onFilterChange,
   onNavigate,
-  onResetDemo,
   onOpenPalette,
 }) => {
   const { user, logout } = useAuth();
   const isDashboard = route === "/";
+  const isAdmin = user?.role === "admin";
+  const [anchor, setAnchor] = useState(null);
 
   const handleFilterSelect = (_, val) => {
     if (!val) return;
     if (!isDashboard) onNavigate("/");
     if (onFilterChange) onFilterChange(val);
   };
+
+  const go = (path) => {
+    setAnchor(null);
+    onNavigate(path);
+  };
+
+  const handleLogout = () => {
+    setAnchor(null);
+    logout();
+    onNavigate("/");
+  };
+
+  const accent = isAdmin
+    ? { c: "#F59E0B", bg: "rgba(245,158,11,.12)", bd: "rgba(245,158,11,.35)" }
+    : { c: "#22D3EE", bg: "rgba(34,211,238,.1)", bd: "rgba(34,211,238,.3)" };
 
   return (
     <AppBar
@@ -45,7 +72,6 @@ export const VaultHeader = ({
             component="button"
             type="button"
             onClick={() => onNavigate("/")}
-            aria-label="Ir al inicio"
             sx={{
               all: "unset",
               cursor: "pointer",
@@ -56,6 +82,7 @@ export const VaultHeader = ({
             }}
           >
             <Box
+              aria-hidden="true"
               sx={{
                 width: 30,
                 height: 30,
@@ -124,7 +151,6 @@ export const VaultHeader = ({
               component="button"
               type="button"
               onClick={onOpenPalette}
-              aria-label="Abrir búsqueda rápida"
               sx={{
                 all: "unset",
                 cursor: "pointer",
@@ -153,44 +179,92 @@ export const VaultHeader = ({
           {user ? (
             <>
               <Box
+                component="button"
+                type="button"
+                onClick={(e) => setAnchor(e.currentTarget)}
+                aria-haspopup="menu"
+                aria-expanded={!!anchor}
+                aria-label="Menú de la cuenta"
                 sx={{
-                  display: { xs: "none", sm: "inline-flex" },
+                  all: "unset",
+                  cursor: "pointer",
+                  display: "inline-flex",
                   alignItems: "center",
-                  gap: 0.75,
-                  px: 1.25,
+                  gap: 0.9,
+                  pl: 0.6,
+                  pr: 1,
                   py: 0.5,
                   borderRadius: 99,
                   fontFamily: "var(--mono)",
-                  fontSize: "0.7rem",
-                  bgcolor: user.role === "admin" ? "rgba(245,158,11,.12)" : "rgba(34,211,238,.1)",
-                  color: user.role === "admin" ? "#F59E0B" : "#22D3EE",
-                  border: `1px solid ${user.role === "admin" ? "rgba(245,158,11,.35)" : "rgba(34,211,238,.3)"}`,
+                  fontSize: "0.74rem",
+                  color: accent.c,
+                  bgcolor: accent.bg,
+                  border: `1px solid ${accent.bd}`,
+                  "&:hover": { filter: "brightness(1.2)" },
+                  "&:focus-visible": { outline: `2px solid ${accent.c}`, outlineOffset: 2 },
                 }}
               >
-                <Box sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: "currentColor" }} />
-                {user.username || user.email} · {user.role.toUpperCase()}
-              </Box>
-              {isDashboard && user.role === "admin" && onResetDemo && (
-                <Button
-                  size="small"
-                  onClick={onResetDemo}
-                  sx={{ color: "var(--muted)", fontFamily: "var(--mono)", fontSize: "0.72rem" }}
+                <Box
+                  sx={{
+                    width: 24,
+                    height: 24,
+                    display: "grid",
+                    placeItems: "center",
+                    borderRadius: "50%",
+                    bgcolor: accent.c,
+                    color: "#06080D",
+                    fontWeight: 700,
+                    fontSize: "0.72rem",
+                  }}
                 >
-                  RESET
-                </Button>
-              )}
-              <Button
-                size="small"
-                variant="outlined"
-                onClick={logout}
-                sx={{
-                  borderColor: "rgba(255,255,255,0.16)",
-                  color: "var(--fg)",
-                  "&:hover": { borderColor: "#F59E0B", color: "#F59E0B" },
+                  {user.username.charAt(0).toUpperCase()}
+                </Box>
+                <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+                  {user.username} · {user.role.toUpperCase()}
+                </Box>
+                <KeyboardArrowDownRounded sx={{ fontSize: 16 }} />
+              </Box>
+
+              <Menu
+                anchorEl={anchor}
+                open={!!anchor}
+                onClose={() => setAnchor(null)}
+                transformOrigin={{ horizontal: "right", vertical: "top" }}
+                anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
+                slotProps={{
+                  paper: {
+                    sx: {
+                      mt: 1,
+                      minWidth: 210,
+                      bgcolor: "#0A0F18",
+                      backgroundImage: "none",
+                      border: "1px solid rgba(255,255,255,.12)",
+                      borderRadius: 2.5,
+                    },
+                  },
                 }}
               >
-                Salir
-              </Button>
+                <Box sx={{ px: 2, py: 1 }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: "0.9rem" }}>{user.username}</Typography>
+                  <Typography sx={{ fontSize: "0.74rem", color: "var(--muted)" }}>{user.email}</Typography>
+                </Box>
+                <Divider sx={{ borderColor: "var(--line)" }} />
+                <MenuItem onClick={() => go("/cuenta")} selected={route === "/cuenta"}>
+                  <ListItemIcon><PersonOutlineRounded fontSize="small" /></ListItemIcon>
+                  Mi cuenta
+                </MenuItem>
+                {isAdmin && (
+                  <MenuItem onClick={() => go("/admin")} selected={route === "/admin"}>
+                    <ListItemIcon><AdminPanelSettingsOutlined fontSize="small" /></ListItemIcon>
+                    Panel admin
+                  </MenuItem>
+                )}
+                <Divider sx={{ borderColor: "var(--line)" }} />
+                <MenuItem onClick={handleLogout} sx={{ color: "#F87171" }}>
+                  <ListItemIcon><LogoutRounded fontSize="small" sx={{ color: "#F87171" }} /></ListItemIcon>
+                  Cerrar sesión
+                </MenuItem>
+              </Menu>
             </>
           ) : (
             <>

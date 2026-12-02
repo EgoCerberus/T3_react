@@ -37,6 +37,7 @@ export const RegisterBox = ({ onNavigate, onSuccess }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const isFormValid =
     username.trim().length > 0 &&
@@ -44,8 +45,9 @@ export const RegisterBox = ({ onNavigate, onSuccess }) => {
     password.length > 0 &&
     confirmPassword.length > 0;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     if (!isFormValid) {
       setError("Completa todos los campos obligatorios.");
       return;
@@ -55,7 +57,14 @@ export const RegisterBox = ({ onNavigate, onSuccess }) => {
       return;
     }
 
-    const result = register({ username, email, password, role: "user" });
+    if (password.length < 8) {
+      setError("La contraseña debe tener al menos 8 caracteres.");
+      return;
+    }
+
+    setBusy(true);
+    const result = await register({ username, email, password });
+    setBusy(false);
     if (!result.ok) {
       setError(result.error);
       return;
@@ -207,7 +216,7 @@ export const RegisterBox = ({ onNavigate, onSuccess }) => {
               type="submit"
               variant="contained"
               fullWidth
-              disabled={!isFormValid}
+              disabled={!isFormValid || busy}
               sx={{
                 mt: 0.5,
                 py: 1.35,

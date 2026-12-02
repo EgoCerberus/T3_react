@@ -11,8 +11,6 @@ import {
   Paper,
   Stack,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
 import { useAuth } from "../../auth/useAuth";
@@ -35,19 +33,21 @@ export const LoginBox = ({ onNavigate, onSuccess }) => {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [role, setRole] = useState("user");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const isFormValid = identifier.trim().length > 0 && password.length > 0;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!isFormValid) {
+    if (!isFormValid || busy) {
       setError("Completa tu usuario y contraseña.");
       return;
     }
 
-    const result = login({ identifier, password, role });
+    setBusy(true);
+    const result = await login({ identifier, password });
+    setBusy(false);
     if (!result.ok) {
       setError(result.error);
       return;
@@ -122,39 +122,10 @@ export const LoginBox = ({ onNavigate, onSuccess }) => {
 
         <Box component="form" onSubmit={handleSubmit}>
           <Stack spacing={2.2}>
-            <ToggleButtonGroup
-              value={role}
-              exclusive
-              fullWidth
-              size="small"
-              onChange={(_, value) => value && setRole(value)}
-              sx={{
-                bgcolor: "#090D16",
-                p: 0.4,
-                borderRadius: 1.5,
-                border: "1px solid rgba(255, 255, 255, 0.08)",
-                "& .MuiToggleButton-root": {
-                  border: 0,
-                  borderRadius: "10px !important",
-                  color: "#94A3B8",
-                  fontFamily: "monospace",
-                  fontSize: "0.78rem",
-                },
-                "& .Mui-selected": {
-                  bgcolor: "#F59E0B !important",
-                  color: "#07090F !important",
-                  fontWeight: 700,
-                },
-              }}
-            >
-              <ToggleButton value="user">USER</ToggleButton>
-              <ToggleButton value="admin">ADMIN</ToggleButton>
-            </ToggleButtonGroup>
-
             {error && <Alert severity="error">{error}</Alert>}
 
             <TextField
-              label="Usuario *"
+              label="Usuario o correo *"
               fullWidth
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
@@ -192,7 +163,7 @@ export const LoginBox = ({ onNavigate, onSuccess }) => {
               type="submit"
               variant="contained"
               fullWidth
-              disabled={!isFormValid}
+              disabled={!isFormValid || busy}
               sx={{
                 py: 1.35,
                 borderRadius: 1.5,
@@ -206,7 +177,7 @@ export const LoginBox = ({ onNavigate, onSuccess }) => {
                 },
               }}
             >
-              Entrar
+              {busy ? "Entrando…" : "Entrar"}
             </Button>
 
             <Divider
