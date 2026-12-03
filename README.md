@@ -13,7 +13,22 @@
 
 ![DevVault](docs/home.png)
 
+### 🌐 [**Ver la demo en vivo →**](https://t3-react-psi.vercel.app/)
+
+[![Demo](https://img.shields.io/badge/Demo-Vercel-000000?logo=vercel&logoColor=white)](https://t3-react-psi.vercel.app/)
+[![API](https://img.shields.io/badge/API-Render-46E3B7?logo=render&logoColor=white&labelColor=06080D)](https://t3-react-qyhj.onrender.com/api/health)
+
 </div>
+
+## 🔗 Enlaces
+
+| | URL |
+|---|---|
+| 🖥️ **Aplicación (Vercel)** | https://t3-react-psi.vercel.app/ |
+| ⚙️ **API (Render)** | https://t3-react-qyhj.onrender.com |
+| ❤️ Estado de la API | https://t3-react-qyhj.onrender.com/api/health |
+
+> La API corre en el plan gratis de Render: si estuvo inactiva, la primera carga puede tardar hasta un minuto en despertar.
 
 ---
 
